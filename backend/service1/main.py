@@ -7,13 +7,14 @@ from jose import jwt, JWTError
 from passlib.context import CryptContext
 from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 from pydantic import BaseModel, Field
+import os
 class OrderRequest(BaseModel):
     product: str = Field(min_length=2, max_length=50)
     quantity: int = Field(gt=0, le=100)
     price: float = Field(gt=0, le=100000)
 app = FastAPI(title="APIShield Backend 1")
 
-SECRET_KEY = "apishield-jwt-secret-change-this"
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "development-only-change-me")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
