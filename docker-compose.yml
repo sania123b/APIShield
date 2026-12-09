@@ -1,0 +1,44 @@
+
+services:
+  backend1:
+    build: ./backend/service1
+    container_name: apishield-backend1
+    ports:
+      - "8001:8001"
+
+  backend2:
+    build: ./backend/service2
+    container_name: apishield-backend2
+    ports:
+      - "8002:8002"
+
+  nginx:
+    build: ./monitoring
+    container_name: apishield-nginx
+    ports:
+      - "8081:8081"
+    depends_on:
+      - backend1
+      - backend2
+
+  prometheus:
+    build:
+      context: ./monitoring
+      dockerfile: prometheus.Dockerfile
+    container_name: apishield-prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend1
+      - backend2
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: apishield-grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./monitoring/provisioning:/etc/grafana/provisioning
+      - ./monitoring/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
